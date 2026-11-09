@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:kerosene/core/config/app_config.dart';
 import 'package:kerosene/core/logging/app_log.dart';
 
 /// Interceptor that manages HTTP ETags and local encrypted payload snapshots.
@@ -13,6 +14,10 @@ class EncryptedETagCacheInterceptor extends Interceptor {
 
   EncryptedETagCacheInterceptor({
     this.cachedPaths = const {
+      AppConfig.kfeDashboard,
+      AppConfig.kfeWallets,
+      AppConfig.kfeTransactions,
+      AppConfig.notificationsList,
       '/api/v1/kfe/dashboard',
       '/api/v1/kfe/wallets',
       '/api/v1/kfe/transactions',

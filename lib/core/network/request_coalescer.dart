@@ -68,14 +68,20 @@ class RequestCoalescer {
       return response;
     } catch (e, st) {
       completer.completeError(e, st);
+      // Remove immediately on failure so transient Tor network errors are not cached
+      if (_inFlight[key]?.completer == completer) {
+        _inFlight.remove(key);
+      }
       rethrow;
     } finally {
-      // Keep in cache for the remainder of the coalesce window to serve rapid bursts
-      Future.delayed(coalesceWindow, () {
-        if (_inFlight[key]?.completer == completer) {
-          _inFlight.remove(key);
-        }
-      });
+      // Keep successful in-flight response for the remainder of the window
+      if (completer.isCompleted) {
+        Future.delayed(coalesceWindow, () {
+          if (_inFlight[key]?.completer == completer) {
+            _inFlight.remove(key);
+          }
+        });
+      }
     }
   }
 
