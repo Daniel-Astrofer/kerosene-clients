@@ -1233,7 +1233,7 @@ class PaymentLinkNotifier extends Notifier<AsyncActionState> {
           if (_passkeyAssertionBuilder != null &&
               stepUpAction?.isFinancialApproval != true) {
             return TransactionalPasskeyAssertion(
-              json: await _passkeyAssertionBuilder!(challenge),
+              json: await _passkeyAssertionBuilder(challenge),
             );
           }
           return buildTransactionalPasskeyAssertion(

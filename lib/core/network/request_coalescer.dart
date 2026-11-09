@@ -68,6 +68,8 @@ class RequestCoalescer {
       return response;
     } catch (e, st) {
       completer.completeError(e, st);
+      // Suppress unhandled error on completer.future if nobody awaited it
+      completer.future.catchError((_) => Response(requestOptions: RequestOptions()));
       // Remove immediately on failure so transient Tor network errors are not cached
       if (_inFlight[key]?.completer == completer) {
         _inFlight.remove(key);
