@@ -1,6 +1,7 @@
 import 'package:kerosene/design_system/foundation/assets/icons/kerosene_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:kerosene/design_system/foundation/assets/icons/kerosene_icons.dart';
 import 'package:kerosene/features/home/presentation/screens/home_screen.dart'
     show homeSize;
@@ -31,6 +32,8 @@ class SceneAssetCatalog {
           '$heroPrefix$key.json',
         ],
       SceneMediaType.svg => [
+          '$iconsPrefix$key.svg.vec',
+          '$heroPrefix$key.svg.vec',
           '$iconsPrefix$key.svg',
           '$heroPrefix$key.svg',
         ],
@@ -165,8 +168,27 @@ class _SvgMedia extends StatelessWidget {
     }
     final paths = SceneAssetCatalog.pathsFor(media);
     if (paths.isEmpty) return const SizedBox.shrink();
+    final primaryPath = paths.first;
+    if (primaryPath.endsWith('.vec')) {
+      final svgFallback = paths.firstWhere(
+        (p) => !p.endsWith('.vec'),
+        orElse: () => primaryPath,
+      );
+      return VectorGraphic(
+        loader: AssetBytesLoader(primaryPath),
+        height: height,
+        fit: BoxFit.contain,
+        placeholderBuilder: (_) => SizedBox(height: height * 0.4),
+        errorBuilder: (_, __, ___) => SvgPicture.asset(
+          svgFallback,
+          height: height,
+          fit: BoxFit.contain,
+          placeholderBuilder: (_) => SizedBox(height: height * 0.4),
+        ),
+      );
+    }
     return SvgPicture.asset(
-      paths.first,
+      primaryPath,
       height: height,
       fit: BoxFit.contain,
       placeholderBuilder: (_) => SizedBox(height: height * 0.4),

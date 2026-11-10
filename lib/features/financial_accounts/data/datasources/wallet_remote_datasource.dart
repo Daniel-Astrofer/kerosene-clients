@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/isolate_data_decoder.dart';
 
 abstract class WalletRemoteDataSource {
   Future<Map<String, dynamic>> createWallet({
@@ -94,7 +95,10 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   Future<List<dynamic>> getWallets() async {
     try {
       final response = await apiClient.get(AppConfig.kfeDashboard);
-      final data = response.data;
+      final rawData = response.data;
+      final data = rawData is String
+          ? await IsolateDataDecoder.decodeString(rawData)
+          : rawData;
       if (data is List) {
         return data;
       }

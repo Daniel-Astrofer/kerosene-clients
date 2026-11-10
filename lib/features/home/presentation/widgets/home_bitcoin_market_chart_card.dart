@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart' as intl;
+import 'package:kerosene/core/performance/app_interaction_busy.dart';
 import 'package:kerosene/core/services/bitcoin_market_chart_service.dart';
 import 'package:kerosene/features/home/presentation/providers/home_scroll_busy_provider.dart';
 import 'package:kerosene/features/home/presentation/providers/home_bitcoin_market_chart_provider.dart';
@@ -269,7 +270,8 @@ class _HomeBitcoinMarketChartCardState
                         Positioned.fill(
                           child: RepaintBoundary(
                             child: TickerMode(
-                              enabled: !ref.watch(homeScrollBusyProvider),
+                              enabled: !ref.watch(homeScrollBusyProvider) &&
+                                  !ref.watch(routeTransitionBusyProvider),
                               child: HomeBitcoinChartDrawOn(
                                 seriesKey: Object.hash(
                                   snapshot.request.symbol,

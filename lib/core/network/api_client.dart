@@ -16,6 +16,7 @@ import 'package:kerosene/core/utils/snackbar_helper.dart';
 import 'api_transport.dart';
 import 'request_coalescer.dart';
 import 'encrypted_etag_cache_interceptor.dart';
+import 'package:kerosene/core/security/secure_storage_service.dart';
 
 /// Cliente HTTP configurado com Dio
 class ApiClient implements ApiTransport {
@@ -134,7 +135,11 @@ class ApiClient implements ApiTransport {
     );
 
     // Encrypted ETag Interceptor for 240 FPS (HTTP 304 Zero-Copy / Zero-Network)
-    _dio.interceptors.add(EncryptedETagCacheInterceptor());
+    _dio.interceptors.add(
+      EncryptedETagCacheInterceptor(
+        secureStorage: SecureStorageService(),
+      ),
+    );
 
     _initCookieManager();
   }

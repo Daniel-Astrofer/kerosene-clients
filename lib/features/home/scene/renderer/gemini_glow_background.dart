@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -301,6 +302,9 @@ class _SceneGeminiGlowBackgroundState
 }
 
 class _GeminiGlowShaderPainter extends CustomPainter {
+  static final Float32List _uniformBuffer = Float32List(17);
+  static final Paint _shaderPaint = Paint()..isAntiAlias = true;
+
   final ui.FragmentShader shader;
   final double Function() readTimeSec;
   final double Function() readIntensity;
@@ -335,29 +339,32 @@ class _GeminiGlowShaderPainter extends CustomPainter {
     // 0-1 uSize, 2 uTime, 3 uPull, 4 uIntensity, 5 uTheater, 6 uSurge,
     // 7-10 uPrimary, 11-14 uSecondary,
     // 15 uVerticalOriginPx, 16 uLogicalHeightPx
-    shader.setFloat(0, size.width);
-    shader.setFloat(1, size.height);
-    shader.setFloat(2, readTimeSec());
-    shader.setFloat(3, 0.0);
-    shader.setFloat(4, readIntensity());
-    shader.setFloat(5, readTheater());
-    shader.setFloat(6, readSurge());
-    shader.setFloat(7, primary.r);
-    shader.setFloat(8, primary.g);
-    shader.setFloat(9, primary.b);
-    shader.setFloat(10, primary.a);
-    shader.setFloat(11, secondary.r);
-    shader.setFloat(12, secondary.g);
-    shader.setFloat(13, secondary.b);
-    shader.setFloat(14, secondary.a);
-    shader.setFloat(15, verticalOriginPx);
-    shader.setFloat(16, logicalHeightPx);
+    _uniformBuffer[0] = size.width;
+    _uniformBuffer[1] = size.height;
+    _uniformBuffer[2] = readTimeSec();
+    _uniformBuffer[3] = 0.0;
+    _uniformBuffer[4] = readIntensity();
+    _uniformBuffer[5] = readTheater();
+    _uniformBuffer[6] = readSurge();
+    _uniformBuffer[7] = primary.r;
+    _uniformBuffer[8] = primary.g;
+    _uniformBuffer[9] = primary.b;
+    _uniformBuffer[10] = primary.a;
+    _uniformBuffer[11] = secondary.r;
+    _uniformBuffer[12] = secondary.g;
+    _uniformBuffer[13] = secondary.b;
+    _uniformBuffer[14] = secondary.a;
+    _uniformBuffer[15] = verticalOriginPx;
+    _uniformBuffer[16] = logicalHeightPx;
 
+    for (var i = 0; i < 17; i++) {
+      shader.setFloat(i, _uniformBuffer[i]);
+    }
+
+    _shaderPaint.shader = shader;
     canvas.drawRect(
       Offset.zero & size,
-      Paint()
-        ..isAntiAlias = true
-        ..shader = shader,
+      _shaderPaint,
     );
   }
 
